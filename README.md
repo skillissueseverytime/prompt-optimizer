@@ -6,6 +6,23 @@ LLM APIs charge per token, so a shorter prompt costs less.
 
 ## Results so far
 
+### 1. Does a shorter prompt still work?
+
+Each method cut 20 meeting transcripts to about half of their tokens. Gemini 3.5 Flash-Lite then answered 3 questions per transcript (60 in total), and its answers were compared with the correct ones.
+
+| This model compared with | Difference in answer score (out of 100) | Likely range |
+|---|---|---|
+| Full text, nothing removed | -5.0 | -12.5 to +3.3 |
+| Removing random words | **+49.4** | +33.6 to +61.9 |
+| Removing common words | **+12.5** | +1.7 to +23.3 |
+| Microsoft's LLMLingua-2 | +2.2 | -6.7 to +13.3 |
+
+About half of the tokens are gone, and the answer score drops by about 5 points. The model does better than both simple methods. The test is too small to say whether it is better or worse than LLMLingua-2.
+
+*Answer score: the share of the correct answer's words that appear in Gemini's answer. It compares words, not meaning, and does not punish long answers. The range comes from resampling the 20 meetings 2,000 times.*
+
+### 2. Does it choose the same words as GPT-4?
+
 How often each method keeps the same words as GPT-4, when all of them keep the same number of words:
 
 | Method | Match with GPT-4 |
@@ -14,9 +31,7 @@ How often each method keeps the same words as GPT-4, when all of them keep the s
 | Remove common words | 63.0% |
 | **This model** | **78.8%** |
 
-Measured on 50 meeting transcripts that the model never saw in training.
-
-This shows that the model chooses words like GPT-4 does. It does not yet show that an LLM still answers correctly from the shorter prompt. That test is next.
+Measured on 50 other transcripts that the model never saw in training.
 
 ## How it works
 
@@ -37,7 +52,7 @@ The model only removes words. It never adds or rewrites any.
 
 | File | What it does |
 |---|---|
-| `project.ipynb` | Loads the data, trains the model and scores it |
+| `project.ipynb` | Loads the data, trains the model and runs the tests |
 | `labels.py` | Makes the keep/remove labels |
 | `trimmer.py` | Shortens text with the trained model and the safety rule |
 
@@ -61,18 +76,15 @@ print(trim(text, model.scores, keep=0.5))
 
 ## Limits
 
-- It is trained only on English meeting transcripts, so other kinds of prompts may work less well.
+- It is trained and tested only on English meeting transcripts, so other kinds of prompts may work less well.
+- The answer test is small: 20 transcripts and 60 questions, at one size.
 - The safety rule uses a fixed word list and simple checks, so it can miss some important words.
 
 ## Next steps
 
+- [x] Check if an LLM still answers correctly from a prompt cut in half
+- [x] Compare with LLMLingua-2
+- [ ] Repeat the answer test on 50 transcripts, and at 30% and 70% of the tokens
 - [ ] Test the safety rule on 100 sentences
-- [ ] Check if an LLM still answers correctly at 70%, 50% and 30% of the tokens
-- [ ] Compare with LLMLingua-2
 - [ ] Add a small demo app
 
-## Credits
-
-- Method based on [LLMLingua-2](https://arxiv.org/abs/2403.12968) by Microsoft
-- Data: [MeetingBank-LLMCompressed](https://huggingface.co/datasets/microsoft/MeetingBank-LLMCompressed) by Microsoft, licensed CC BY-NC-SA 4.0 (non-commercial use only)
-- Base model: [DistilBERT](https://huggingface.co/distilbert/distilbert-base-cased)
