@@ -71,8 +71,4 @@ print(trim(text, model.scores, keep=0.5))
 - [ ] Compare with LLMLingua-2
 - [ ] Add a small demo app
 
-## Credits
 
-- Method based on [LLMLingua-2](https://arxiv.org/abs/2403.12968) by Microsoft
-- Data: [MeetingBank-LLMCompressed](https://huggingface.co/datasets/microsoft/MeetingBank-LLMCompressed) by Microsoft, licensed CC BY-NC-SA 4.0 (non-commercial use only)
-- Base model: [DistilBERT](https://huggingface.co/distilbert/distilbert-base-cased)
